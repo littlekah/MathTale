@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>MathTale - RPG Matemático</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            max-height: 100vh;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            flex-direction: column;
+            padding: 15px;
+            padding-top: env(safe-area-inset-top, 15px);
+            padding-bottom: env(safe-area-inset-bottom, 15px);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .title-screen {
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, #1a0a2e 0%, #0d0015 100%);
+            gap: 15px;
+        }
+
+        .title {
+            font-size: 18px;
+            color: #ff6b35;
+            text-shadow: 2px 2px 0 #8b0000;
+            text-align: center;
+            animation: titlePulse 2s infinite;
+            padding: 0 10px;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .subtitle {
+            font-size: 8px;
+            color: #aaa;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .menu-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            padding: 20px;
+            background: linear-gradient(180deg, #4a2c7a 0%, #2d1a4a 100%);
+            border: 3px solid #fff;
+            color: #fff;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(180deg, #6a4c9a 0%, #4d3a6a 100%);
+        }
+
+        .name-screen {
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            gap: 20px;
+        }
+
+        .name-prompt {
+            font-size: 12px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .name-input {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 18px;
+            padding: 15px 20px;
+            background: #000;
+            border: 3px solid #fff;
+            color: #ffff00;
+            text-align: center;
+            width: 80%;
+            max-width: 250px;
+            border-radius: 10px;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #ffff00;
+        }
+
+        .confirm-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            padding: 18px 35px;
+            background: linear-gradient(180deg, #2a6a2a 0%, #1a4a1a 100%);
+            border: 3px solid #fff;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .confirm-btn:active {
+            transform: scale(0.95);
+        }
+
+        .dialogue-screen {
+            background: #000;
+        }
+
+        .scene-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .character-display {
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .dialogue-box {
+            background: rgba(0,0,0,0.9);
+            border: 4px solid #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            position: relative;
+            min-height: 140px;
+        }
+
+        .speaker-name {
+            position: absolute;
+            top: -12px;
+            left: 15px;
+            background: #000;
+            padding: 0 10px;
+            color: #ffff00;
+            font-size: 10px;
+        }
+
+        .dialogue-text {
+            font-size: 11px;
+            line-height: 2;
+            min-height: 60px;
+        }
+
+        .dialogue-continue {
+            text-align: center;
+            font-size: 10px;
+            color: #888;
+            margin-top: 15px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .battle-screen {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0a0a15 100%);
+            padding: 10px;
+        }
+
+        .battle-header {
+            text-align: center;
+            padding: 5px;
+        }
+
+        .location-text {
+            font-size: 8px;
+            color: #888;
+        }
+
+        .battle-scene {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 120px;
+        }
+
+        .enemy-display {
+            font-size: 70px;
+            animation: enemyIdle 1s ease-in-out infinite;
+        }
+
+        @keyframes enemyIdle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .enemy-name {
+            font-size: 10px;
+            margin-top: 5px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .enemy-hp-bar {
+            width: 50%;
+            height: 10px;
+            background: #333;
+            border: 2px solid #fff;
+            margin-top: 5px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .enemy-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444, #ff8844);
+            transition: width 0.3s;
+        }
+
+        .player-info {
+            background: rgba(0,0,0,0.8);
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 5px 0;
+        }
+
+        .player-name-display {
+            color: #ffff00;
+            font-size: 9px;
+            margin-bottom: 5px;
+        }
+
+        .hp-display {
+            font-size: 8px;
+            margin-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .hp-bar {
+            width: 100%;
+            height: 15px;
+            background: #8b0000;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0, #0f0);
+            transition: width 0.3s;
+        }
+
+        .battle-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 5px;
+        }
+
+        .battle-option {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 9px;
+            padding: 15px 8px;
+            background: linear-gradient(180deg, #3a3a5a 0%, #2a2a4a 100%);
+            border: 3px solid #fff;
+            color: #fff;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.1s;
+        }
+
+        .battle-option:active {
+            transform: scale(0.95);
+            background: linear-gradient(180deg, #5a5a7a 0%, #4a4a6a 100%);
+        }
+
+        .battle-option.fight { border-color: #ff6b35; }
+        .battle-option.act { border-color: #35ff6b; }
+        .battle-option.item { border-color: #6b35ff; }
+        .battle-option.mercy { border-color: #ffff35; }
+
+        .battle-message {
+            background: rgba(0,0,0,0.9);
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 5px 0;
+            font-size: 9px;
+            line-height: 1.8;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .math-challenge {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            border: 4px solid #ffff00;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            z-index: 100;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        .math-problem {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .math-input {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 18px;
+            width: 140px;
+            padding: 12px;
+            background: #000;
+            border: 3px solid #fff;
+            color: #ffff00;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .math-input:focus {
+            outline: none;
+            border-color: #ffff00;
+        }
+
+        .math-timer {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #ff6b35;
+        }
+
+        .math-submit {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            padding: 12px 25px;
+            background: linear-gradient(180deg, #ff6b35 0%, #cc4422 100%);
+            border: 3px solid #fff;
+            color: #fff;
+            border-radius: 10px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
+        .math-submit:active {
+            transform: scale(0.95);
+        }
+
+        .attack-bar-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            border: 4px solid #fff;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            z-index: 100;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        .attack-bar-title {
+            font-size: 12px;
+            margin-bottom: 20px;
+            color: #ffff00;
+        }
+
+        .attack-bar {
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(90deg, #ff0000 0%, #ff4400 25%, #ffaa00 50%, #aaff00 75%, #00ff00 100%);
+            border: 3px solid #fff;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .attack-bar-indicator {
+            position: absolute;
+            top: -5px;
+            width: 8px;
+            height: 50px;
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        .attack-bar-target {
+            position: absolute;
+            right: 10%;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .attack-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            padding: 20px 40px;
+            background: linear-gradient(180deg, #ff6b35 0%, #cc4422 100%);
+            border: 3px solid #fff;
+            color: #fff;
+            border-radius: 10px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .attack-btn:active {
+            transform: scale(0.95);
+        }
+
+        .dodge-arena {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            border: 4px solid #fff;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            z-index: 100;
+            width: 95%;
+            max-width: 400px;
+        }
+
+        .dodge-title {
+            font-size: 10px;
+            margin-bottom: 10px;
+            color: #ff6b35;
+        }
+
+        .dodge-box {
+            width: 100%;
+            height: 200px;
+            background: #111;
+            border: 4px solid #fff;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .player-heart {
+            position: absolute;
+            font-size: 24px;
+            transition: none;
+            z-index: 10;
+            filter: drop-shadow(0 0 5px #ff0000);
+        }
+
+        .projectile {
+            position: absolute;
+            font-size: 20px;
+            z-index: 5;
+        }
+
+        .dodge-timer {
+            margin-top: 10px;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .dodge-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+            max-width: 180px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dodge-btn {
+            font-size: 20px;
+            padding: 15px;
+            background: #333;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .dodge-btn:active {
+            background: #555;
+        }
+
+        .dodge-btn.empty {
+            visibility: hidden;
+        }
+
+        .result-message {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            z-index: 200;
+            animation: resultPop 1.2s ease-out forwards;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        @keyframes resultPop {
+            0% { transform: translateX(-50%) scale(0); opacity: 0; }
+            30% { transform: translateX(-50%) scale(1.3); opacity: 1; }
+            70% { transform: translateX(-50%) scale(1); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1); opacity: 0; }
+        }
+
+        .result-correct { color: #00ff00; }
+        .result-wrong { color: #ff0000; }
+
+        .game-over-screen {
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, #2a0a0a 0%, #0a0000 100%);
+            gap: 20px;
+        }
+
+        .game-over-text {
+            font-size: 24px;
+            color: #ff0000;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        .victory-screen {
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, #0a2a0a 0%, #001500 100%);
+            gap: 15px;
+        }
+
+        .victory-text {
+            font-size: 20px;
+            color: #00ff00;
+            text-align: center;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        .stats-display {
+            font-size: 10px;
+            line-height: 2.5;
+            text-align: center;
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff00;
+        }
+
+        .credits-box {
+            font-size: 8px;
+            color: #888;
+            text-align: center;
+            line-height: 2;
+            padding: 15px;
+        }
+
+        .credits-screen {
+            background: linear-gradient(180deg, #1a0a2e 0%, #0d0015 100%);
+        }
+
+        .credits-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 15px;
+        }
+
+        .credits-title {
+            font-size: 16px;
+            color: #ffff00;
+        }
+
+        .credits-text {
+            font-size: 10px;
+            line-height: 2.5;
+        }
+
+        .scene-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 150px;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .music-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1000;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .damage-flash {
+            animation: damageFlash 0.5s;
+        }
+
+        @keyframes damageFlash {
+            0%, 100% { filter: none; }
+            25%, 75% { filter: brightness(0) invert(1); }
+        }
+
+        .damage-display {
+            position: absolute;
+            font-size: 24px;
+            color: #ff0;
+            text-shadow: 2px 2px 0 #f00;
+            animation: damageFloat 1s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes damageFloat {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        @media (max-height: 600px) {
+            .character-display { font-size: 60px; }
+            .enemy-display { font-size: 50px; }
+            .title { font-size: 14px; }
+            .battle-option { padding: 10px 6px; font-size: 8px; }
+            .dodge-box { height: 150px; }
+        }
+
+        @media (min-height: 800px) {
+            .character-display { font-size: 100px; }
+            .enemy-display { font-size: 90px; }
+            .dodge-box { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="music-toggle" onclick="toggleMusic()" id="musicBtn">🎵</div>
+
+        <div id="titleScreen" class="screen title-screen active">
+            <div class="title">⚔️ MathTale ⚔️</div>
+            <div class="subtitle">Feira de Ciências - Jogos Matemáticos | 7B</div>
+            <div class="menu-buttons">
+                <div class="menu-btn" onclick="startNewGame()">▶️ NOVO JOGO</div>
+                <div class="menu-btn" onclick="showCredits()">📜 CRÉDITOS</div>
+            </div>
+        </div>
+
+        <div id="nameScreen" class="screen name-screen">
+            <div class="name-prompt">QUAL É O SEU NOME, HERÓI?</div>
+            <input type="text" id="playerNameInput" class="name-input" maxlength="8" placeholder="???">
+            <button class="confirm-btn" onclick="confirmName()">CONFIRMAR ✓</button>
+        </div>
+
+        <div id="introScreen" class="screen dialogue-screen">
+            <div class="scene-area">
+                <div class="scene-bg">🌌</div>
+                <div class="character-display" id="introCharacter">🧙‍♂️</div>
+            </div>
+            <div class="dialogue-box" onclick="advanceDialogue()">
+                <div class="speaker-name" id="introSpeaker">???</div>
+                <div class="dialogue-text" id="introText"></div>
+                <div class="dialogue-continue">▼ TOQUE PARA CONTINUAR</div>
+            </div>
+        </div>
+
+        <div id="battleScreen" class="screen battle-screen">
+            <div class="battle-header">
+                <div class="location-text" id="locationText">📍 Floresta dos Números</div>
+            </div>
+            <div class="battle-scene" id="battleSceneArea">
+                <div class="enemy-display" id="enemySprite">👹</div>
+                <div class="enemy-name" id="enemyNameDisplay">Slime Numérico</div>
+                <div class="enemy-hp-bar">
+                    <div class="enemy-hp-fill" id="enemyHpFill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="player-info">
+                <div class="player-name-display" id="playerNameBattle">❤️ HERÓI</div>
+                <div class="hp-display">
+                    <span>HP</span>
+                    <span><span id="currentHP">20</span> / <span id="maxHP">20</span></span>
+                </div>
+                <div class="hp-bar">
+                    <div class="hp-fill" id="hpFill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div id="battleMessage" class="battle-message hidden"></div>
+            <div class="battle-options" id="battleOptions">
+                <div class="battle-option fight" onclick="selectBattleOption('fight')">⚔️ LUTAR</div>
+                <div class="battle-option act" onclick="selectBattleOption('act')">💬 AGIR</div>
+                <div class="battle-option item" onclick="selectBattleOption('item')">🎒 ITEM</div>
+                <div class="battle-option mercy" onclick="selectBattleOption('mercy')">✨ POUPAR</div>
+            </div>
+        </div>
+
+        <div class="math-challenge hidden" id="mathChallenge">
+            <div class="math-problem" id="mathProblem">5 + 3 = ?</div>
+            <input type="number" id="mathInput" class="math-input" placeholder="?" inputmode="numeric" pattern="[0-9]*">
+            <div class="math-timer" id="mathTimer">⏱️ 10</div>
+            <button class="math-submit" onclick="checkMathAnswer()">ATACAR! ⚔️</button>
+        </div>
+
+        <div class="attack-bar-container hidden" id="attackBarContainer">
+            <div class="attack-bar-title">⚔️ PRESSIONE NO VERDE!</div>
+            <div class="attack-bar" id="attackBar">
+                <div class="attack-bar-target"></div>
+                <div class="attack-bar-indicator" id="attackIndicator"></div>
+            </div>
+            <button class="attack-btn" onclick="stopAttackBar()">⚔️ ATACAR!</button>
+        </div>
+
+        <div class="dodge-arena hidden" id="dodgeArena">
+            <div class="dodge-title">💀 DESVIE DOS ATAQUES!</div>
+            <div class="dodge-box" id="dodgeBox">
+                <div class="player-heart" id="playerHeart">❤️</div>
+            </div>
+            <div class="dodge-timer" id="dodgeTimer">⏱️ 5</div>
+            <div class="dodge-controls">
+                <div class="dodge-btn empty"></div>
+                <div class="dodge-btn" ontouchstart="moveHeart('up')" onmousedown="moveHeart('up')">⬆️</div>
+                <div class="dodge-btn empty"></div>
+                <div class="dodge-btn" ontouchstart="moveHeart('left')" onmousedown="moveHeart('left')">⬅️</div>
+                <div class="dodge-btn" ontouchstart="moveHeart('down')" onmousedown="moveHeart('down')">⬇️</div>
+                <div class="dodge-btn" ontouchstart="moveHeart('right')" onmousedown="moveHeart('right')">➡️</div>
+            </div>
+        </div>
+
+        <div class="result-message hidden" id="resultMessage"></div>
+
+        <div id="gameOverScreen" class="screen game-over-screen">
+            <div class="game-over-text">💀 GAME OVER</div>
+            <div style="font-size: 10px; color: #888;">Você não sobreviveu...</div>
+            <button class="confirm-btn" onclick="restartGame()">🔄 TENTAR NOVAMENTE</button>
+        </div>
+
+        <div id="victoryScreen" class="screen victory-screen">
+            <div class="victory-text">🎉 VITÓRIA! 🎉</div>
+            <div class="stats-display" id="finalStats">
+                ⭐ PONTUAÇÃO: 0<br>
+                👹 INIMIGOS: 0<br>
+                ✓ ACERTOS: 0
+            </div>
+            <div class="credits-box">
+                HERÓI DOS NÚMEROS<br>
+                Feira de Ciências<br>
+                Jogos Matemáticos<br><br>
+                👨‍💻 KALLEB - 7B
+            </div>
+            <button class="confirm-btn" onclick="restartGame()">🔄 JOGAR NOVAMENTE</button>
+        </div>
+
+        <div id="creditsScreen" class="screen credits-screen">
+            <div class="credits-content">
+                <div class="credits-title">📜 CRÉDITOS</div>
+                <div class="credits-text">
+                    HERÓI DOS NÚMEROS<br>
+                    RPG Matemático<br><br>
+                    ✨ CRIADO POR ✨<br>
+                    KALLEB<br><br>
+                    📚 TURMA 7B<br><br>
+                    🔬 FEIRA DE CIÊNCIAS<br>
+                    JOGOS MATEMÁTICOS<br><br>
+                    2025
+                </div>
+            </div>
+            <button class="confirm-btn" onclick="backToTitle()">◀️ VOLTAR</button>
+        </div>
+    </div>
+
+    <script>
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let musicEnabled = true;
+        let currentMusic = null;
+        let musicIntervals = [];
+
+        const gameState = {
+            playerName: 'HERÓI',
+            hp: 20,
+            maxHp: 20,
+            level: 1,
+            score: 0,
+            enemiesDefeated: 0,
+            correctAnswers: 0,
+            currentEnemy: null,
+            enemyHp: 0,
+            enemyMaxHp: 0,
+            currentAnswer: null,
+            battlePhase: 'menu',
+            storyProgress: 0,
+            currentLocation: 0,
+            heartX: 50,
+            heartY: 50,
+            projectiles: [],
+            dodgeInterval: null,
+            attackBarInterval: null,
+            attackBarPosition: 0
+        };
+
+        const enemies = [
+            { name: 'Slime Numérico', emoji: '🟢', hp: 3, dialogue: ['Blurp... Resolva!', 'Glub glub...'], projectile: '💧' },
+            { name: 'Goblin Calculador', emoji: '👺', hp: 4, dialogue: ['Hehe! Tente!', 'Impossível!'], projectile: '🗡️' },
+            { name: 'Fantasma Fracionário', emoji: '👻', hp: 4, dialogue: ['Buuu...', 'Assustador!'], projectile: '👁️' },
+            { name: 'Dragão Decimal', emoji: '🐉', hp: 5, dialogue: ['ROAR!', 'Fogo!'], projectile: '🔥' },
+            { name: 'Mago Sombrio', emoji: '🧙‍♂️', hp: 6, dialogue: ['Magia!', 'Impressionante...'], projectile: '⚡' },
+            { name: 'REI DOS NÚMEROS', emoji: '👑', hp: 8, dialogue: ['EU SOU O MESTRE!', 'ACABA AQUI!'], projectile: '💀' }
+        ];
+
+        const locations = [
+            { name: 'Floresta dos Números', bg: '🌲', enemies: [0, 1] },
+            { name: 'Caverna Cristalina', bg: '💎', enemies: [1, 2] },
+            { name: 'Montanha do Dragão', bg: '🏔️', enemies: [2, 3] },
+            { name: 'Torre do Mago', bg: '🏰', enemies: [3, 4] },
+            { name: 'Trono Final', bg: '👑', enemies: [5] }
+        ];
+
+        const introDialogues = [
+            { speaker: 'Mago Ancião', char: '🧙‍♂️', text: 'Ah... Você é o escolhido...' },
+            { speaker: 'Mago Ancião', char: '🧙‍♂️', text: 'Monstros dominam nosso mundo! Só a MATEMÁTICA pode derrotá-los!' },
+            { speaker: 'Mago Ancião', char: '🧙‍♂️', text: 'Atravesse 5 reinos e derrote o REI DOS NÚMEROS!' },
+            { speaker: 'Mago Ancião', char: '🧙‍♂️', text: 'Boa sorte, herói!' }
+        ];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function createOscillator(type, freq, gain, startTime, duration) {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+            g.gain.setValueAtTime(gain, startTime);
+            g.gain.setValueAtTime(0, startTime + duration * 0.9);
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+            return osc;
+        }
+
+        function playSound(type) {
+            try {
+                if (!audioCtx) initAudio();
+                
+                const now = audioCtx.currentTime;
+
+                switch(type) {
+                    case 'select':
+                        createOscillator('square', 440, 0.1, now, 0.05);
+                        createOscillator('square', 660, 0.1, now + 0.05, 0.05);
+                        createOscillator('triangle', 880, 0.08, now, 0.1);
+                        break;
+                    case 'confirm':
+                        createOscillator('square', 523, 0.1, now, 0.1);
+                        createOscillator('square', 659, 0.1, now + 0.1, 0.1);
+                        createOscillator('square', 784, 0.1, now + 0.2, 0.15);
+                        createOscillator('triangle', 392, 0.06, now, 0.35);
+                        break;
+                    case 'correct':
+                        createOscillator('square', 523, 0.08, now, 0.1);
+                        createOscillator('square', 659, 0.08, now + 0.08, 0.1);
+                        createOscillator('square', 784, 0.08, now + 0.16, 0.1);
+                        createOscillator('square', 1047, 0.1, now + 0.24, 0.2);
+                        createOscillator('triangle', 262, 0.05, now, 0.4);
+                        break;
+                    case 'wrong':
+                        createOscillator('sawtooth', 200, 0.12, now, 0.15);
+                        createOscillator('sawtooth', 150, 0.12, now + 0.1, 0.15);
+                        createOscillator('square', 100, 0.08, now, 0.25);
+                        break;
+                    case 'hit':
+                        createOscillator('sawtooth', 150, 0.15, now, 0.08);
+                        createOscillator('square', 80, 0.1, now + 0.05, 0.1);
+                        createOscillator('triangle', 60, 0.12, now, 0.15);
+                        break;
+                    case 'dodge':
+                        createOscillator('sine', 800, 0.05, now, 0.05);
+                        break;
+                    case 'victory':
+                        const notes = [523, 587, 659, 698, 784, 880, 988, 1047];
+                        notes.forEach((freq, i) => {
+                            createOscillator('square', freq, 0.08, now + i * 0.1, 0.15);
+                            createOscillator('triangle', freq / 2, 0.05, now + i * 0.1, 0.2);
+                        });
+                        break;
+                    case 'gameover':
+                        createOscillator('sawtooth', 300, 0.12, now, 0.5);
+                        createOscillator('sawtooth', 200, 0.12, now + 0.4, 0.5);
+                        createOscillator('sawtooth', 100, 0.12, now + 0.8, 0.7);
+                        createOscillator('square', 50, 0.08, now, 1.5);
+                        break;
+                    case 'text':
+                        createOscillator('square', 200 + Math.random() * 100, 0.04, now, 0.03);
+                        break;
+                }
+            } catch(e) {}
+        }
+
+        function playMusic(type) {
+            if (!musicEnabled) return;
+            try {
+                if (!audioCtx) initAudio();
+                stopMusic();
+
+                const bpm = type === 'battle' ? 140 : type === 'boss' ? 170 : 110;
+                const beatDuration = 60 / bpm;
+
+                const tracks = {
+                    title: {
+                        melody: [
+                            [523, 0], [587, 1], [659, 2], [587, 3],
+                            [523, 4], [440, 5], [392, 6], [440, 7],
+                            [523, 8], [659, 9], [784, 10], [659, 11],
+                            [523, 12], [587, 13], [523, 14], [0, 15]
+                        ],
+                        bass: [
+                            [131, 0], [0, 1], [131, 2], [0, 3],
+                            [110, 4], [0, 5], [110, 6], [0, 7],
+                            [131, 8], [0, 9], [131, 10], [0, 11],
+                            [98, 12], [0, 13], [110, 14], [0, 15]
+                        ],
+                        chords: [
+                            [[262, 330, 392], 0], [[0], 2],
+                            [[220, 277, 330], 4], [[0], 6],
+                            [[262, 330, 392], 8], [[0], 10],
+                            [[196, 247, 294], 12], [[0], 14]
+                        ]
+                    },
+                    battle: {
+                        melody: [
+                            [392, 0], [440, 0.5], [523, 1], [440, 1.5],
+                            [392, 2], [349, 2.5], [330, 3], [349, 3.5],
+                            [392, 4], [523, 4.5], [587, 5], [523, 5.5],
+                            [440, 6], [392, 6.5], [349, 7], [330, 7.5]
+                        ],
+                        bass: [
+                            [98, 0], [98, 1], [98, 2], [98, 3],
+                            [110, 4], [110, 5], [87, 6], [87, 7]
+                        ],
+                        drums: [
+                            [1, 0], [0, 0.5], [1, 1], [0, 1.5],
+                            [1, 2], [0, 2.5], [1, 3], [1, 3.5],
+                            [1, 4], [0, 4.5], [1, 5], [0, 5.5],
+                            [1, 6], [0, 6.5], [1, 7], [1, 7.5]
+                        ]
+                    },
+                    boss: {
+                        melody: [
+                            [330, 0], [349, 0.25], [392, 0.5], [440, 0.75],
+                            [392, 1], [349, 1.25], [330, 1.5], [294, 1.75],
+                            [330, 2], [392, 2.25], [440, 2.5], [523, 2.75],
+                            [440, 3], [392, 3.25], [349, 3.5], [330, 3.75]
+                        ],
+                        bass: [
+                            [82, 0], [82, 0.5], [82, 1], [82, 1.5],
+                            [87, 2], [87, 2.5], [73, 3], [73, 3.5]
+                        ],
+                        synth: [
+                            [165, 0], [175, 1], [165, 2], [147, 3]
+                        ],
+                        drums: [
+                            [1, 0], [1, 0.25], [1, 0.5], [0, 0.75],
+                            [1, 1], [1, 1.25], [1, 1.5], [1, 1.75],
+                            [1, 2], [1, 2.25], [1, 2.5], [0, 2.75],
+                            [1, 3], [1, 3.25], [1, 3.5], [1, 3.75]
+                        ]
+                    }
+                };
+
+                const track = tracks[type] || tracks.battle;
+                let loopLength = 8;
+                if (type === 'title') loopLength = 16;
+                if (type === 'boss') loopLength = 4;
+
+                function playLoop() {
+                    if (!musicEnabled) return;
+                    const now = audioCtx.currentTime;
+
+                    if (track.melody) {
+                        track.melody.forEach(([freq, beat]) => {
+                            if (freq > 0) {
+                                createOscillator('square', freq, 0.06, now + beat * beatDuration, beatDuration * 0.8);
+                            }
+                        });
+                    }
+
+                    if (track.bass) {
+                        track.bass.forEach(([freq, beat]) => {
+                            if (freq > 0) {
+                                createOscillator('triangle', freq, 0.1, now + beat * beatDuration, beatDuration * 0.9);
+                            }
+                        });
+                    }
+
+                    if (track.chords) {
+                        track.chords.forEach(([freqs, beat]) => {
+                            freqs.forEach(freq => {
+                                if (freq > 0) {
+                                    createOscillator('sine', freq, 0.03, now + beat * beatDuration, beatDuration * 1.8);
+                                }
+                            });
+                        });
+                    }
+
+                    if (track.synth) {
+                        track.synth.forEach(([freq, beat]) => {
+                            if (freq > 0) {
+                                createOscillator('sawtooth', freq, 0.04, now + beat * beatDuration, beatDuration * 0.9);
+                            }
+                        });
+                    }
+
+                    if (track.drums) {
+                        track.drums.forEach(([hit, beat]) => {
+                            if (hit) {
+                                const osc = audioCtx.createOscillator();
+                                const g = audioCtx.createGain();
+                                osc.connect(g);
+                                g.connect(audioCtx.destination);
+                                osc.type = 'square';
+                                osc.frequency.setValueAtTime(80, now + beat * beatDuration);
+                                osc.frequency.exponentialRampToValueAtTime(40, now + beat * beatDuration + 0.1);
+                                g.gain.setValueAtTime(0.15, now + beat * beatDuration);
+                                g.gain.exponentialRampToValueAtTime(0.01, now + beat * beatDuration + 0.1);
+                                osc.start(now + beat * beatDuration);
+                                osc.stop(now + beat * beatDuration + 0.1);
+                            }
+                        });
+                    }
+
+                    currentMusic = setTimeout(playLoop, loopLength * beatDuration * 1000);
+                }
+
+                playLoop();
+            } catch(e) {}
+        }
+
+        function stopMusic() {
+            if (currentMusic) {
+                clearTimeout(currentMusic);
+                currentMusic = null;
+            }
+            musicIntervals.forEach(i => clearInterval(i));
+            musicIntervals = [];
+        }
+
+        function toggleMusic() {
+            initAudio();
+            musicEnabled = !musicEnabled;
+            document.getElementById('musicBtn').textContent = musicEnabled ? '🎵' : '🔇';
+            if (!musicEnabled) {
+                stopMusic();
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startNewGame() {
+            initAudio();
+            playSound('confirm');
+            showScreen('nameScreen');
+            document.getElementById('playerNameInput').value = '';
+            setTimeout(() => document.getElementById('playerNameInput').focus(), 100);
+        }
+
+        function confirmName() {
+            const name = document.getElementById('playerNameInput').value.trim().toUpperCase() || 'HERÓI';
+            gameState.playerName = name;
+            playSound('confirm');
+            
+            gameState.hp = 20;
+            gameState.maxHp = 20;
+            gameState.score = 0;
+            gameState.enemiesDefeated = 0;
+            gameState.correctAnswers = 0;
+            gameState.currentLocation = 0;
+            gameState.storyProgress = 0;
+
+            startIntro();
+        }
+
+        let introIndex = 0;
+        let textInterval = null;
+        let textComplete = false;
+
+        function startIntro() {
+            showScreen('introScreen');
+            introIndex = 0;
+            textComplete = false;
+            playMusic('title');
+            showIntroDialogue();
+        }
+
+        function showIntroDialogue() {
+            if (introIndex >= introDialogues.length) {
+                stopMusic();
+                startBattle();
+                return;
+            }
+
+            const dialogue = introDialogues[introIndex];
+            document.getElementById('introSpeaker').textContent = dialogue.speaker;
+            document.getElementById('introCharacter').textContent = dialogue.char;
+            
+            textComplete = false;
+            typeText('introText', dialogue.text, () => { textComplete = true; });
+        }
+
+        function advanceDialogue() {
+            if (textInterval && !textComplete) {
+                clearInterval(textInterval);
+                textInterval = null;
+                document.getElementById('introText').textContent = introDialogues[introIndex].text;
+                textComplete = true;
+            } else if (textComplete) {
+                introIndex++;
+                showIntroDialogue();
+            }
+        }
+
+        function typeText(elementId, text, callback) {
+            const element = document.getElementById(elementId);
+            element.textContent = '';
+            let i = 0;
+
+            if (textInterval) clearInterval(textInterval);
+
+            textInterval = setInterval(() => {
+                if (i < text.length) {
+                    element.textContent += text[i];
+                    if (i % 3 === 0) playSound('text');
+                    i++;
+                } else {
+                    clearInterval(textInterval);
+                    textInterval = null;
+                    callback();
+                }
+            }, 40);
+        }
+
+        function startBattle() {
+            const loc = locations[gameState.currentLocation];
+            const enemyIndex = loc.enemies[Math.floor(Math.random() * loc.enemies.length)];
+            gameState.currentEnemy = { ...enemies[enemyIndex] };
+            gameState.enemyHp = gameState.currentEnemy.hp;
+            gameState.enemyMaxHp = gameState.currentEnemy.hp;
+
+            showScreen('battleScreen');
+            
+            if (enemyIndex === 5) {
+                playMusic('boss');
+            } else {
+                playMusic('battle');
+            }
+
+            document.getElementById('locationText').textContent = `📍 ${loc.name}`;
+            document.getElementById('enemySprite').textContent = gameState.currentEnemy.emoji;
+            document.getElementById('enemyNameDisplay').textContent = gameState.currentEnemy.name;
+            document.getElementById('playerNameBattle').textContent = `❤️ ${gameState.playerName}`;
+            updateHPDisplay();
+            updateEnemyHP();
+
+            gameState.battlePhase = 'menu';
+            document.getElementById('mathChallenge').classList.add('hidden');
+            document.getElementById('attackBarContainer').classList.add('hidden');
+            document.getElementById('dodgeArena').classList.add('hidden');
+            document.getElementById('battleMessage').classList.add('hidden');
+            document.getElementById('battleOptions').classList.remove('hidden');
+        }
+
+        function updateHPDisplay() {
+            document.getElementById('currentHP').textContent = gameState.hp;
+            document.getElementById('maxHP').textContent = gameState.maxHp;
+            document.getElementById('hpFill').style.width = (gameState.hp / gameState.maxHp * 100) + '%';
+        }
+
+        function updateEnemyHP() {
+            document.getElementById('enemyHpFill').style.width = (gameState.enemyHp / gameState.enemyMaxHp * 100) + '%';
+        }
+
+        function selectBattleOption(action) {
+            playSound('select');
+            document.getElementById('battleOptions').classList.add('hidden');
+            document.getElementById('battleMessage').classList.remove('hidden');
+
+            switch(action) {
+                case 'fight':
+                    showMathChallenge();
+                    break;
+                case 'act':
+                    const dialogue = gameState.currentEnemy.dialogue[Math.floor(Math.random() * gameState.currentEnemy.dialogue.length)];
+                    showBattleMessage(`${gameState.currentEnemy.name}:<br>"${dialogue}"`, () => startDodgePhase());
+                    break;
+                case 'item':
+                    if (gameState.hp < gameState.maxHp) {
+                        gameState.hp = Math.min(gameState.hp + 5, gameState.maxHp);
+                        updateHPDisplay();
+                        playSound('correct');
+                        showBattleMessage('🧪 Poção usada!<br>+5 HP', () => startDodgePhase());
+                    } else {
+                        showBattleMessage('❌ HP já está cheio!', () => startDodgePhase());
+                    }
+                    break;
+                case 'mercy':
+                    if (gameState.enemyHp <= 1) {
+                        showBattleMessage(`✨ ${gameState.currentEnemy.name} foi poupado!`, () => {
+                            playSound('victory');
+                            endBattle(true);
+                        });
+                    } else {
+                        showBattleMessage(`${gameState.currentEnemy.name} não quer ser poupado!`, () => startDodgePhase());
+                    }
+                    break;
+            }
+        }
+
+        function showBattleMessage(text, callback) {
+            document.getElementById('battleMessage').innerHTML = text;
+            setTimeout(callback, 1500);
+        }
+
+        function resetBattleMenu() {
+            document.getElementById('battleMessage').classList.add('hidden');
+            document.getElementById('battleOptions').classList.remove('hidden');
+        }
+
+        let mathTimer = null;
+        let timeLeft = 10;
+
+        function showMathChallenge() {
+            document.getElementById('battleMessage').classList.add('hidden');
+            
+            const difficulty = gameState.currentLocation + 1;
+            const maxNum = 5 + difficulty * 5;
+            
+            const operations = ['+', '-', '×', '÷'];
+            const opCount = Math.min(operations.length, 2 + Math.floor(difficulty / 2));
+            const op = operations[Math.floor(Math.random() * opCount)];
+            
+            let num1, num2, answer;
+            
+            switch(op) {
+                case '+':
+                    num1 = Math.floor(Math.random() * maxNum) + 1;
+                    num2 = Math.floor(Math.random() * maxNum) + 1;
+                    answer = num1 + num2;
+                    break;
+                case '-':
+                    num1 = Math.floor(Math.random() * maxNum) + 5;
+                    num2 = Math.floor(Math.random() * num1);
+                    answer = num1 - num2;
+                    break;
+                case '×':
+                    num1 = Math.floor(Math.random() * 10) + 1;
+                    num2 = Math.floor(Math.random() * 10) + 1;
+                    answer = num1 * num2;
+                    break;
+                case '÷':
+                    num2 = Math.floor(Math.random() * 9) + 2;
+                    answer = Math.floor(Math.random() * 10) + 1;
+                    num1 = num2 * answer;
+                    break;
+            }
+
+            gameState.currentAnswer = answer;
+            document.getElementById('mathProblem').textContent = `${num1} ${op} ${num2} = ?`;
+            document.getElementById('mathInput').value = '';
+            document.getElementById('mathChallenge').classList.remove('hidden');
+            setTimeout(() => document.getElementById('mathInput').focus(), 100);
+
+            timeLeft = Math.max(8, 15 - difficulty);
+            document.getElementById('mathTimer').textContent = `⏱️ ${timeLeft}`;
+
+            if (mathTimer) clearInterval(mathTimer);
+            mathTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('mathTimer').textContent = `⏱️ ${timeLeft}`;
+                if (timeLeft <= 0) {
+                    clearInterval(mathTimer);
+                    checkMathAnswer(true);
+                }
+            }, 1000);
+        }
+
+        function checkMathAnswer(timeout = false) {
+            if (mathTimer) clearInterval(mathTimer);
+            
+            const userAnswer = parseInt(document.getElementById('mathInput').value);
+            document.getElementById('mathChallenge').classList.add('hidden');
+
+            if (!timeout && userAnswer === gameState.currentAnswer) {
+                playSound('correct');
+                gameState.correctAnswers++;
+                showAttackBar();
+            } else {
+                playSound('wrong');
+                showResult(timeout ? '⏰ TEMPO!' : '✗ ERROU!', false);
+                document.getElementById('battleMessage').classList.remove('hidden');
+                showBattleMessage(`Resposta: ${gameState.currentAnswer}`, () => startDodgePhase());
+            }
+        }
+
+        function showAttackBar() {
+            document.getElementById('attackBarContainer').classList.remove('hidden');
+            gameState.attackBarPosition = 0;
+            const indicator = document.getElementById('attackIndicator');
+            
+            if (gameState.attackBarInterval) clearInterval(gameState.attackBarInterval);
+            
+            gameState.attackBarInterval = setInterval(() => {
+                gameState.attackBarPosition += 2;
+                if (gameState.attackBarPosition > 100) gameState.attackBarPosition = 0;
+                indicator.style.left = gameState.attackBarPosition + '%';
+            }, 20);
+        }
+
+        function stopAttackBar() {
+            if (gameState.attackBarInterval) clearInterval(gameState.attackBarInterval);
+            document.getElementById('attackBarContainer').classList.add('hidden');
+
+            const position = gameState.attackBarPosition;
+            let damage = 1;
+            let message = '';
+
+            if (position >= 85) {
+                damage = 3;
+                message = '💥 CRÍTICO! -3 HP';
+                showResult('💥 CRÍTICO!', true);
+            } else if (position >= 70) {
+                damage = 2;
+                message = '⚔️ BOM! -2 HP';
+                showResult('⚔️ BOM!', true);
+            } else if (position >= 50) {
+                damage = 1;
+                message = '👊 OK! -1 HP';
+                showResult('👊 ACERTOU!', true);
+            } else {
+                damage = 1;
+                message = '😅 FRACO! -1 HP';
+                showResult('😅 FRACO!', false);
+            }
+
+            gameState.score += damage * 10 * (gameState.currentLocation + 1);
+            gameState.enemyHp -= damage;
+            updateEnemyHP();
+
+            showDamageNumber(damage);
+
+            document.getElementById('enemySprite').classList.add('damage-flash');
+            setTimeout(() => document.getElementById('enemySprite').classList.remove('damage-flash'), 500);
+
+            document.getElementById('battleMessage').classList.remove('hidden');
+            
+            if (gameState.enemyHp <= 0) {
+                showBattleMessage(`💀 ${gameState.currentEnemy.name} derrotado!`, () => endBattle(true));
+            } else {
+                showBattleMessage(message, () => startDodgePhase());
+            }
+        }
+
+        function showDamageNumber(damage) {
+            const scene = document.getElementById('battleSceneArea');
+            const dmgEl = document.createElement('div');
+            dmgEl.className = 'damage-display';
+            dmgEl.textContent = `-${damage}`;
+            dmgEl.style.left = '50%';
+            dmgEl.style.top = '30%';
+            scene.appendChild(dmgEl);
+            setTimeout(() => dmgEl.remove(), 1000);
+        }
+
+        function startDodgePhase() {
+            document.getElementById('battleMessage').classList.add('hidden');
+            document.getElementById('dodgeArena').classList.remove('hidden');
+
+            const box = document.getElementById('dodgeBox');
+            const heart = document.getElementById('playerHeart');
+            
+            gameState.heartX = 50;
+            gameState.heartY = 50;
+            heart.style.left = 'calc(50% - 12px)';
+            heart.style.top = 'calc(50% - 12px)';
+
+            gameState.projectiles = [];
+            document.querySelectorAll('.projectile').forEach(p => p.remove());
+
+            let dodgeTime = 4 + gameState.currentLocation;
+            document.getElementById('dodgeTimer').textContent = `⏱️ ${dodgeTime}`;
+
+            const projectileInterval = setInterval(() => {
+                spawnProjectile();
+            }, 800 - gameState.currentLocation * 100);
+
+            const moveInterval = setInterval(() => {
+                moveProjectiles();
+                checkCollisions();
+            }, 50);
+
+            const timerInterval = setInterval(() => {
+                dodgeTime--;
+                document.getElementById('dodgeTimer').textContent = `⏱️ ${dodgeTime}`;
+                if (dodgeTime <= 0) {
+                    endDodgePhase();
+                }
+            }, 1000);
+
+            gameState.dodgeInterval = { projectileInterval, moveInterval, timerInterval };
+
+            function endDodgePhase() {
+                clearInterval(projectileInterval);
+                clearInterval(moveInterval);
+                clearInterval(timerInterval);
+                document.getElementById('dodgeArena').classList.add('hidden');
+                document.querySelectorAll('.projectile').forEach(p => p.remove());
+                
+                if (gameState.hp <= 0) {
+                    gameOver();
+                } else {
+                    resetBattleMenu();
+                }
+            }
+
+            box.ontouchstart = handleTouch;
+            box.ontouchmove = handleTouch;
+
+            function handleTouch(e) {
+                e.preventDefault();
+                const rect = box.getBoundingClientRect();
+                const touch = e.touches[0];
+                const x = ((touch.clientX - rect.left) / rect.width) * 100;
+                const y = ((touch.clientY - rect.top) / rect.height) * 100;
+                gameState.heartX = Math.max(5, Math.min(95, x));
+                gameState.heartY = Math.max(5, Math.min(95, y));
+                updateHeartPosition();
+            }
+        }
+
+        function moveHeart(direction) {
+            playSound('dodge');
+            const speed = 12;
+            switch(direction) {
+                case 'up': gameState.heartY = Math.max(5, gameState.heartY - speed); break;
+                case 'down': gameState.heartY = Math.min(95, gameState.heartY + speed); break;
+                case 'left': gameState.heartX = Math.max(5, gameState.heartX - speed); break;
+                case 'right': gameState.heartX = Math.min(95, gameState.heartX + speed); break;
+            }
+            updateHeartPosition();
+        }
+
+        function updateHeartPosition() {
+            const heart = document.getElementById('playerHeart');
+            heart.style.left = `calc(${gameState.heartX}% - 12px)`;
+            heart.style.top = `calc(${gameState.heartY}% - 12px)`;
+        }
+
+        function spawnProjectile() {
+            const box = document.getElementById('dodgeBox');
+            const projectile = document.createElement('div');
+            projectile.className = 'projectile';
+            projectile.textContent = gameState.currentEnemy.projectile;
+            
+            const side = Math.floor(Math.random() * 4);
+            let x, y, dx, dy;
+            
+            switch(side) {
+                case 0: x = Math.random() * 100; y = -10; dx = (50 - x) / 50; dy = 1; break;
+                case 1: x = Math.random() * 100; y = 110; dx = (50 - x) / 50; dy = -1; break;
+                case 2: x = -10; y = Math.random() * 100; dx = 1; dy = (50 - y) / 50; break;
+                case 3: x = 110; y = Math.random() * 100; dx = -1; dy = (50 - y) / 50; break;
+            }
+            
+            const speed = 2 + gameState.currentLocation * 0.5;
+            projectile.dataset.x = x;
+            projectile.dataset.y = y;
+            projectile.dataset.dx = dx * speed;
+            projectile.dataset.dy = dy * speed;
+            
+            projectile.style.left = x + '%';
+            projectile.style.top = y + '%';
+            
+            box.appendChild(projectile);
+            gameState.projectiles.push(projectile);
+        }
+
+        function moveProjectiles() {
+            gameState.projectiles = gameState.projectiles.filter(p => {
+                let x = parseFloat(p.dataset.x) + parseFloat(p.dataset.dx);
+                let y = parseFloat(p.dataset.y) + parseFloat(p.dataset.dy);
+                
+                if (x < -20 || x > 120 || y < -20 || y > 120) {
+                    p.remove();
+                    return false;
+                }
+                
+                p.dataset.x = x;
+                p.dataset.y = y;
+                p.style.left = x + '%';
+                p.style.top = y + '%';
+                return true;
+            });
+        }
+
+        function checkCollisions() {
+            const heartX = gameState.heartX;
+            const heartY = gameState.heartY;
+            
+            gameState.projectiles.forEach(p => {
+                const px = parseFloat(p.dataset.x);
+                const py = parseFloat(p.dataset.y);
+                
+                const distance = Math.sqrt((px - heartX) ** 2 + (py - heartY) ** 2);
+                
+                if (distance < 8) {
+                    playSound('hit');
+                    gameState.hp -= 1;
+                    updateHPDisplay();
+                    p.remove();
+                    gameState.projectiles = gameState.projectiles.filter(proj => proj !== p);
+                    
+                    const heart = document.getElementById('playerHeart');
+                    heart.style.filter = 'brightness(2)';
+                    setTimeout(() => heart.style.filter = '', 200);
+                }
+            });
+        }
+
+        function showResult(text, correct) {
+            const msg = document.getElementById('resultMessage');
+            msg.textContent = text;
+            msg.className = `result-message ${correct ? 'result-correct' : 'result-wrong'}`;
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 1200);
+        }
+
+        function endBattle(victory) {
+            stopMusic();
+            gameState.enemiesDefeated++;
+
+            if (victory) {
+                if (gameState.currentLocation < locations.length - 1) {
+                    gameState.currentLocation++;
+                    playSound('victory');
+                    setTimeout(() => startBattle(), 1500);
+                } else {
+                    showVictory();
+                }
+            }
+        }
+
+        function gameOver() {
+            stopMusic();
+            if (gameState.dodgeInterval) {
+                clearInterval(gameState.dodgeInterval.projectileInterval);
+                clearInterval(gameState.dodgeInterval.moveInterval);
+                clearInterval(gameState.dodgeInterval.timerInterval);
+            }
+            document.getElementById('dodgeArena').classList.add('hidden');
+            playSound('gameover');
+            showScreen('gameOverScreen');
+        }
+
+        function showVictory() {
+            showScreen('victoryScreen');
+            playSound('victory');
+
+            document.getElementById('finalStats').innerHTML = `
+                ⭐ PONTUAÇÃO: ${gameState.score}<br>
+                👹 INIMIGOS: ${gameState.enemiesDefeated}<br>
+                ✓ ACERTOS: ${gameState.correctAnswers}
+            `;
+        }
+
+        function restartGame() {
+            playSound('confirm');
+            stopMusic();
+            showScreen('titleScreen');
+        }
+
+        function showCredits() {
+            playSound('select');
+            showScreen('creditsScreen');
+        }
+
+        function backToTitle() {
+            playSound('select');
+            showScreen('titleScreen');
+        }
+
+        document.getElementById('playerNameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') confirmName();
+        });
+
+        document.getElementById('mathInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkMathAnswer();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('dodgeArena').classList.contains('hidden')) {
+                switch(e.key) {
+                    case 'ArrowUp': case 'w': case 'W': moveHeart('up'); break;
+                    case 'ArrowDown': case 's': case 'S': moveHeart('down'); break;
+                    case 'ArrowLeft': case 'a': case 'A': moveHeart('left'); break;
+                    case 'ArrowRight': case 'd': case 'D': moveHeart('right'); break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
